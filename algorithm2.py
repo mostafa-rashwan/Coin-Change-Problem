@@ -47,7 +47,7 @@ def coin_change_optimized(coins, amount):
     return -1 if mc[amount] == IMP else mc[amount] #mc[4]=2
 
 
-# Example
-coins = [1,2]
-amount = 4
-print(coin_change_optimized(coins, amount))  # Output: 2
+if __name__ == "__main__":
+    coins = [1, 2]
+    amount = 4
+    print(coin_change_optimized(coins, amount))  # Output: 2

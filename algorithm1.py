@@ -18,7 +18,7 @@ def coin_change_naive(coins, amount):
     return -1 if ans == float('inf') else ans
 
 
-# مثال
-coins = [1,2]   
-amount = 4
-print(coin_change_naive(coins, amount))  # 2
+if __name__ == "__main__":
+    coins = [1, 2]
+    amount = 4
+    print(coin_change_naive(coins, amount))  # Output: 2
