@@ -1,3 +1,6 @@
+from validation import check_input
+
+
 """
 def coin_change_with_coins(coins, amount):
     INF = amount + 1
@@ -34,6 +37,7 @@ print("Coins used:", used_coins)
 
 """
 def coin_change_optimized(coins, amount):
+    check_input(coins, amount)
     IMP = amount + 1
 
     mc = [IMP] * (amount + 1)

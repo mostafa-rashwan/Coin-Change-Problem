@@ -1,4 +1,8 @@
+from validation import check_input
+
+
 def coin_change_naive(coins, amount):
+    check_input(coins, amount)
 
     def solve(rem):
         if rem == 0:
