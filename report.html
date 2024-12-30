@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Design and Analysis of Naive and Optimized Algorithms for the Coin Change Problem</title>
+<style>
+@page { size: A4; margin: 20mm 23mm 20mm; 
+  @bottom-left { content: "Coin Change: naive and optimized algorithms"; font: 9pt Cambria, serif; color: #5b6663; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 9pt Cambria, serif; color: #5b6663; } }
+:root { --accent: #14594a; --ink: #1c2321; --muted: #5b6663; --line: #c9d1ce; --tint: #e6f0ec; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 11pt/1.5 Cambria, Georgia, serif; color: var(--ink); }
+header { border-bottom: 2.5pt solid var(--accent); padding-bottom: 14pt; margin-bottom: 20pt; }
+h1 { font-size: 25pt; line-height: 1.18; margin: 0; color: var(--accent); text-wrap: balance; }
+h2 { font-size: 16pt; line-height: 1.25; margin: 20pt 0 6pt; color: var(--accent); break-after: avoid; }
+h3 { font-size: 12.5pt; line-height: 1.3; margin: 15pt 0 5pt; break-after: avoid; }
+h2 + h3 { margin-top: 8pt; }
+.page { break-before: page; margin-top: 0; }
+p { margin: 0 0 8pt; orphans: 3; widows: 3; }
+ul { margin: 0 0 8pt; padding-left: 16pt; } li { margin-bottom: 3pt; }
+pre { font: 9.6pt/1.45 Consolas, monospace; margin: 6pt 0 12pt; padding: 10pt 13pt; background: #f4f7f6; border-left: 2.5pt solid var(--accent); break-inside: avoid; }
+pre b { color: var(--accent); }
+code { font: 0.9em Consolas, monospace; }
+math { font-family: "Cambria Math", math; }
+.eq { margin: 8pt 0 10pt; break-inside: avoid; } .eq math { font-size: 12.5pt; }
+.result { background: var(--tint); padding: 8pt 0; }
+.result .eq { margin: 0; }
+figure { margin: 8pt 0 10pt; break-inside: avoid; } svg { display: block; width: 100%; }
+figcaption { font-size: 9.8pt; line-height: 1.4; color: var(--muted); margin-top: 7pt; }
+svg text { font-family: Cambria, serif; } 
+.n { font-size: 14px; text-anchor: middle; } .m { font-size: 12px; text-anchor: middle; fill: #5b6663; }
+.t { font-size: 12.5px; fill: #5b6663; } .l { font-size: 13.5px; font-weight: bold; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 10pt; break-inside: avoid; font-size: 10.5pt; }
+th { text-align: left; border-bottom: 1.2pt solid var(--ink); padding: 5pt 8pt 5pt 0; }
+td { border-bottom: .6pt solid var(--line); padding: 4pt 8pt 4pt 0; vertical-align: middle; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.ex td { padding: 9pt 10pt 9pt 0; } .ex .out { font-size: 17pt; font-weight: bold; color: var(--accent); }
+.coin { display: inline-flex; align-items: center; justify-content: center; width: 21pt; height: 21pt; border: 1.3pt solid var(--accent); border-radius: 50%; margin-right: 4pt; font-size: 10.5pt; line-height: 1; }
+.coin.on { background: var(--accent); color: #fff; } .op { margin-right: 4pt; }
+.pick { display: block; margin-bottom: 4pt; }
+</style>
+</head>
+<body>
+<header><h1>Design and Analysis of Naive and Optimized Algorithms for the Coin Change Problem</h1></header>
+
+<h2 style="margin-top:0">Problem Description</h2>
+<p>Given a set of coin denominations <code>coins = {c1, c2, ..., ck}</code> and a target amount <math><mrow><mi>A</mi></mrow></math> (a non-negative integer), the objective is to determine the minimum number of coins required to form exactly the amount <math><mrow><mi>A</mi></mrow></math>, assuming an unlimited supply of each coin denomination.</p>
+<p>If it is possible to form the amount <math><mrow><mi>A</mi></mrow></math>, the algorithm outputs the minimum number of coins required. If it is not possible to form <math><mrow><mi>A</mi></mrow></math> using the given denominations, the algorithm outputs <code>-1</code>.</p>
+<p>This problem is an optimization problem, where the goal is to minimize the number of coins used.</p>
+<h3>Input</h3>
+<ul><li>A list of integers <code>coins</code> (coin denominations), each greater than 0.</li><li>An integer <code>amount</code>, where <code>amount ≥ 0</code>.</li></ul>
+<h3>Output</h3>
+<ul><li>An integer representing the minimum number of coins needed to form <code>amount</code>, or <code>-1</code> if it is impossible.</li></ul>
+
+<h2>Three Illustrative Input–Output Examples</h2>
+<table class="ex">
+<thead><tr><th style="width:21%">Case</th><th style="width:19%">Coins</th><th style="width:12%">Amount</th><th style="width:11%">Output</th><th>Explanation</th></tr></thead>
+<tbody>
+<tr><td>1. Normal case, multiple options exist</td><td><span class="coin">1</span><span class="coin">3</span><span class="coin">4</span></td><td>6</td><td class="out">2</td><td><span class="pick"><span class="coin on">3</span><span class="op">+</span><span class="coin on">3</span></span>This uses the minimum number of coins.</td></tr>
+<tr><td>2. Impossible case</td><td><span class="coin">2</span><span class="coin">4</span></td><td>7</td><td class="out">−1</td><td>All combinations of the given coins produce even sums, so forming 7 is impossible.</td></tr>
+<tr><td>3. Edge case</td><td><span class="coin">5</span><span class="coin">10</span></td><td>0</td><td class="out">0</td><td>No coins are needed to form an amount of 0.</td></tr>
+</tbody></table>
+
+<h2 class="page">Naive Algorithm (Recursive Approach)</h2>
+<p>The naive approach explores all possible combinations of coins recursively. For each amount, it tries every coin denomination and solves the remaining amount. This approach does not store intermediate results, which leads to repeated computations.</p>
+<h3>Naive Algorithm – Pseudocode</h3>
+<pre><b>FUNCTION</b> CoinChangeNaive(coins, amount)
+    result ← Solve(amount)
+    <b>IF</b> result == IMP:
+        <b>RETURN</b> -1
+    <b>ELSE</b>:
+        <b>RETURN</b> result
+
+<b>FUNCTION</b> Solve(rem)
+    <b>IF</b> rem == 0:
+        <b>RETURN</b> 0
+    <b>IF</b> rem &lt; 0:
+        <b>RETURN</b> IMP
+    minCoins ← IMP
+    <b>FOR</b> <b>each</b> coin c <b>in</b> coins:
+        sub ← Solve(rem - c)
+        <b>IF</b> sub ≠ IMP:
+            minCoins ← MIN(minCoins, sub + 1)
+    <b>RETURN</b> minCoins</pre>
+<figure><svg viewBox="0 0 608 306" role="img" aria-label="Recursion tree for coins 1 and 2 and amount 4, with 15 calls"><line x1="76.0" y1="235" x2="38" y2="271" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="57.0" cy="253.0" r="8" fill="#fff"/><text x="57.0" y="257.0" class="m">−1</text><line x1="76.0" y1="235" x2="114" y2="271" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="95.0" cy="253.0" r="8" fill="#fff"/><text x="95.0" y="257.0" class="m">−2</text><line x1="133.0" y1="169" x2="76.0" y2="205" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="104.5" cy="187.0" r="8" fill="#fff"/><text x="104.5" y="191.0" class="m">−1</text><line x1="133.0" y1="169" x2="190" y2="205" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="161.5" cy="187.0" r="8" fill="#fff"/><text x="161.5" y="191.0" class="m">−2</text><line x1="304.0" y1="169" x2="266" y2="205" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="285.0" cy="187.0" r="8" fill="#fff"/><text x="285.0" y="191.0" class="m">−1</text><line x1="304.0" y1="169" x2="342" y2="205" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="323.0" cy="187.0" r="8" fill="#fff"/><text x="323.0" y="191.0" class="m">−2</text><line x1="218.5" y1="103" x2="133.0" y2="139" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="175.75" cy="121.0" r="8" fill="#fff"/><text x="175.75" y="125.0" class="m">−1</text><line x1="218.5" y1="103" x2="304.0" y2="139" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="261.25" cy="121.0" r="8" fill="#fff"/><text x="261.25" y="125.0" class="m">−2</text><line x1="456.0" y1="169" x2="418" y2="205" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="437.0" cy="187.0" r="8" fill="#fff"/><text x="437.0" y="191.0" class="m">−1</text><line x1="456.0" y1="169" x2="494" y2="205" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="475.0" cy="187.0" r="8" fill="#fff"/><text x="475.0" y="191.0" class="m">−2</text><line x1="513.0" y1="103" x2="456.0" y2="139" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="484.5" cy="121.0" r="8" fill="#fff"/><text x="484.5" y="125.0" class="m">−1</text><line x1="513.0" y1="103" x2="570" y2="139" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="541.5" cy="121.0" r="8" fill="#fff"/><text x="541.5" y="125.0" class="m">−2</text><line x1="365.75" y1="37" x2="218.5" y2="73" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="292.125" cy="55.0" r="8" fill="#fff"/><text x="292.125" y="59.0" class="m">−1</text><line x1="365.75" y1="37" x2="513.0" y2="73" stroke="#c9d1ce" stroke-width="1.5"/><circle cx="439.375" cy="55.0" r="8" fill="#fff"/><text x="439.375" y="59.0" class="m">−2</text><rect x="5" y="271" width="66" height="30" rx="4" fill="#14594a" stroke="#14594a" stroke-width="1.2"/><text x="38" y="290.5" class="n" fill="#fff">solve(0)</text><rect x="81" y="271" width="66" height="30" rx="4" fill="#fff" stroke="#5b6663" stroke-dasharray="3 3" stroke-width="1.2"/><text x="114" y="290.5" class="n">solve(−1)</text><rect x="43.0" y="205" width="66" height="30" rx="4" fill="#e6f0ec" stroke="#14594a" stroke-width="1.2"/><text x="76.0" y="224.5" class="n">solve(1)</text><rect x="157" y="205" width="66" height="30" rx="4" fill="#14594a" stroke="#14594a" stroke-width="1.2"/><text x="190" y="224.5" class="n" fill="#fff">solve(0)</text><rect x="100.0" y="139" width="66" height="30" rx="4" fill="#e6f0ec" stroke="#14594a" stroke-width="1.2"/><text x="133.0" y="158.5" class="n">solve(2)</text><rect x="233" y="205" width="66" height="30" rx="4" fill="#14594a" stroke="#14594a" stroke-width="1.2"/><text x="266" y="224.5" class="n" fill="#fff">solve(0)</text><rect x="309" y="205" width="66" height="30" rx="4" fill="#fff" stroke="#5b6663" stroke-dasharray="3 3" stroke-width="1.2"/><text x="342" y="224.5" class="n">solve(−1)</text><rect x="271.0" y="139" width="66" height="30" rx="4" fill="#e6f0ec" stroke="#14594a" stroke-width="1.2"/><text x="304.0" y="158.5" class="n">solve(1)</text><rect x="185.5" y="73" width="66" height="30" rx="4" fill="#fff" stroke="#1c2321" stroke-width="1.2"/><text x="218.5" y="92.5" class="n">solve(3)</text><rect x="385" y="205" width="66" height="30" rx="4" fill="#14594a" stroke="#14594a" stroke-width="1.2"/><text x="418" y="224.5" class="n" fill="#fff">solve(0)</text><rect x="461" y="205" width="66" height="30" rx="4" fill="#fff" stroke="#5b6663" stroke-dasharray="3 3" stroke-width="1.2"/><text x="494" y="224.5" class="n">solve(−1)</text><rect x="423.0" y="139" width="66" height="30" rx="4" fill="#e6f0ec" stroke="#14594a" stroke-width="1.2"/><text x="456.0" y="158.5" class="n">solve(1)</text><rect x="537" y="139" width="66" height="30" rx="4" fill="#14594a" stroke="#14594a" stroke-width="1.2"/><text x="570" y="158.5" class="n" fill="#fff">solve(0)</text><rect x="480.0" y="73" width="66" height="30" rx="4" fill="#e6f0ec" stroke="#14594a" stroke-width="1.2"/><text x="513.0" y="92.5" class="n">solve(2)</text><rect x="332.75" y="7" width="66" height="30" rx="4" fill="#fff" stroke="#1c2321" stroke-width="1.2"/><text x="365.75" y="26.5" class="n">solve(4)</text></svg>
+<figcaption>Recursion tree for <code>coins = [1, 2]</code> and <code>amount = 4</code>. Each line shows the coin subtracted. A filled box is a success (amount 0) and a dashed box is impossible (below 0). The tinted boxes repeat: <code>solve(2)</code> is computed twice and <code>solve(1)</code> three times.</figcaption></figure>
+
+<h2 class="page">Asymptotic Time and Space Complexity (Naive Algorithm)</h2>
+<p>We consider the naive recursive algorithm for Coin Change and let:</p>
+<ul><li><math><mrow><mi>A</mi></mrow></math> = target amount</li><li><math><mrow><mi>k</mi><mo>=</mo><mo stretchy="false" lspace="0" rspace="0" form="prefix">|</mo><mtext>coins</mtext><mo stretchy="false" lspace="0" rspace="0" form="postfix">|</mo></mrow></math> (number of coin denominations)</li><li><math><mrow><msub><mi>c</mi><mtext>min</mtext></msub></mrow></math> = minimum coin denomination</li></ul>
+<h3>Time complexity</h3>
+<p>The recurrence relation can be written as:</p>
+<div class="eq"><math display="block"><mrow><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true">{</mo><mtable columnalign="left left" columnspacing="1.5em" rowspacing="0.5em"><mtr><mtd style="text-align:left"><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mo>,</mo></mtd><mtd><mi>A</mi><mo>≤</mo><mn>0</mn></mtd></mtr><mtr><mtd style="text-align:left"><mrow><munder><mo movablelimits="false">∑</mo><mrow><mi>c</mi><mo>∈</mo><mtext>coins</mtext></mrow></munder><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>A</mi><mo>−</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><mo>+</mo><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mo>,</mo></mrow></mtd><mtd><mi>A</mi><mo>&gt;</mo><mn>0</mn></mtd></mtr></mtable></mrow></mrow></math></div>
+<p>If we assume that all branches subtract the smallest coin denomination, we get an upper bound for the worst case:</p>
+<div class="eq"><math display="block"><mrow><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>≤</mo><mi>k</mi><mo>·</mo><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>A</mi><mo>−</mo><msub><mi>c</mi><mtext>min</mtext></msub><mo stretchy="false">)</mo></mrow><mo>+</mo><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></mrow></math></div>
+<p>To analyze the recursion tree, we note that each level multiplies the number of calls by at most <math><mrow><mi>k</mi></mrow></math> (the branching factor), and the depth is <math><mrow><mi>h</mi><mo>=</mo><mrow><mo stretchy="false">⌈</mo><mi>A</mi><mo>/</mo><msub><mi>c</mi><mtext>min</mtext></msub><mo stretchy="false">⌉</mo></mrow></mrow></math>. Thus, the total time is:</p>
+<div class="eq"><math display="block"><mrow><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi>O</mi><mrow><mo>(</mo><mn>1</mn><mo>+</mo><mi>k</mi><mo>+</mo><msup><mi>k</mi><mrow><mn>2</mn></mrow></msup><mo>+</mo><mo lspace="0" rspace="0">⋯</mo><mo>+</mo><msup><mi>k</mi><mrow><mi>h</mi></mrow></msup><mo>)</mo></mrow></mrow></mrow></math></div>
+<p>Since this is a geometric series:</p>
+<div class="eq"><math display="block"><mrow><mn>1</mn><mo>+</mo><mi>k</mi><mo>+</mo><msup><mi>k</mi><mrow><mn>2</mn></mrow></msup><mo>+</mo><mo lspace="0" rspace="0">⋯</mo><mo>+</mo><msup><mi>k</mi><mrow><mi>h</mi></mrow></msup><mo>=</mo><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mrow><mi>h</mi></mrow></msup><mo stretchy="false">)</mo></mrow><mspace width="1.5em"/><mtext>for</mtext><mspace width="0.35em"/><mi>k</mi><mo>≥</mo><mn>2</mn></mrow></math></div>
+<p>Therefore:</p>
+<div class="result"><div class="eq"><math display="block"><mrow><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mrow><mi>h</mi></mrow></msup><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi>O</mi><mrow><mo>(</mo><msup><mi>k</mi><mrow><mrow><mo stretchy="false">⌈</mo><mi>A</mi><mo>/</mo><msub><mi>c</mi><mtext>min</mtext></msub><mo stretchy="false">⌉</mo></mrow></mrow></msup><mo>)</mo></mrow></mrow></mrow></math></div></div>
+<p style="margin-top:9pt">If <math><mrow><msub><mi>c</mi><mtext>min</mtext></msub><mo>=</mo><mn>1</mn></mrow></math> (common case), <math><mrow><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mrow><mi>A</mi></mrow></msup><mo stretchy="false">)</mo></mrow></mrow></math>. This indicates exponential time complexity in terms of the amount <math><mrow><mi>A</mi></mrow></math>. It is an upper bound: branches that subtract larger coins end sooner, so the real number of calls grows more slowly.</p>
+<h3>Space complexity (recursion depth)</h3>
+<p>Space grows linearly with the recursion depth. The maximum depth occurs when the algorithm repeatedly subtracts the smallest coin denomination, so the worst-case recursion depth is about <math><mrow><mi>A</mi><mo>/</mo><msub><mi>c</mi><mtext>min</mtext></msub></mrow></math>. Therefore, the worst-case space complexity is:</p>
+<div class="result"><div class="eq"><math display="block"><mrow><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">Θ</mi><mrow><mo>(</mo><mfrac><mrow><mi>A</mi></mrow><mrow><msub><mi>c</mi><mtext>min</mtext></msub></mrow></mfrac><mo>)</mo></mrow></mrow></mrow></math></div></div>
+<p style="margin-top:9pt">If <math><mrow><msub><mi>c</mi><mtext>min</mtext></msub><mo>=</mo><mn>1</mn></mrow></math>, <math><mrow><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></mrow></math>.</p>
+
+<h2 class="page">Optimized Algorithm (Dynamic Programming)</h2>
+<p>The optimized solution uses dynamic programming to avoid recomputing subproblems. It builds the solution bottom-up by storing the minimum number of coins required for each intermediate amount.</p>
+<h3>Optimized Algorithm – Pseudocode</h3>
+<pre><b>FUNCTION</b> CoinChangeOptimized(coins, amount)
+    IMP ← amount + 1
+    <b>CREATE</b> <b>array</b> mc[0 … amount]
+    mc[0] ← 0
+    <b>FOR</b> x ← 1 <b>TO</b> amount:
+        mc[x] ← IMP
+        <b>FOR</b> <b>each</b> coin c <b>in</b> coins:
+            <b>IF</b> x - c ≥ 0:
+                mc[x] ← MIN(mc[x], mc[x - c] + 1)
+    <b>IF</b> mc[amount] == IMP:
+        <b>RETURN</b> -1
+    <b>ELSE</b>:
+        <b>RETURN</b> mc[amount]</pre>
+<h2>Asymptotic Time and Space Complexity (Optimized Algorithm)</h2>
+<h3>Time complexity</h3>
+<p>The optimized Coin Change algorithm employs a bottom-up dynamic programming strategy to compute the minimum number of coins required for all values from 0 up to the target amount <math><mrow><mi>A</mi></mrow></math>. Let <math><mrow><mi>k</mi><mo>=</mo><mo stretchy="false" lspace="0" rspace="0" form="prefix">|</mo><mtext>coins</mtext><mo stretchy="false" lspace="0" rspace="0" form="postfix">|</mo></mrow></math> represent the number of coin denominations. For each value <math><mrow><mi>x</mi></mrow></math> in the range <math><mrow><mn>1</mn><mo>≤</mo><mi>x</mi><mo>≤</mo><mi>A</mi></mrow></math>, the algorithm iterates over all <math><mrow><mi>k</mi></mrow></math> coins and performs constant-time operations (comparisons and updates). As a result, the total running time can be expressed as:</p>
+<div class="result"><div class="eq"><math display="block"><mrow><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>x</mi><mo>=</mo><mn>1</mn></mrow><mi>A</mi></munderover><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>A</mi><mo>·</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></mrow></math></div></div>
+<h3>Space complexity</h3>
+<p>The space complexity is dominated by the dynamic programming table, which stores <math><mrow><mi>A</mi><mo>+</mo><mn>1</mn></mrow></math> entries. Aside from this table, only constant additional space is required. Therefore:</p>
+<div class="result"><div class="eq"><math display="block"><mrow><mrow><mi>S</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow><mo>=</mo><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></mrow></math></div></div>
+
+<h2 class="page">Empirical Analysis</h2>
+<p>Both algorithms were implemented in Python to measure performance. We counted the recursive calls of the naive version and the inner-loop steps of the optimized version.</p>
+<table>
+<thead><tr><th>Coins</th><th class="num">Amount</th><th class="num">Naive (calls)</th><th class="num">Optimized (steps)</th></tr></thead>
+<tbody><tr><td>[1, 3, 4]</td><td class="num">6</td><td class="num">46</td><td class="num">18</td></tr>
+<tr><td>[2, 4]</td><td class="num">7</td><td class="num">15</td><td class="num">14</td></tr>
+<tr><td>[1, 3, 4]</td><td class="num">10</td><td class="num">313</td><td class="num">30</td></tr></tbody></table>
+<p>Both algorithms return correct answers, but the number of operations in the naive method grows very rapidly, while the optimized approach grows slowly and remains consistent.</p>
+<figure><svg viewBox="0 0 690 208" role="img" aria-label="Line chart: naive calls rise from 1 to 313 as the amount goes from 0 to 10, optimized steps rise from 0 to 30"><line x1="44" x2="544" y1="166.0" y2="166.0" stroke="#5b6663" stroke-width="1"/><text x="36" y="170.0" class="t" text-anchor="end">0</text><line x1="44" x2="544" y1="120.0" y2="120.0" stroke="#e3e8e6" stroke-width="1"/><text x="36" y="124.0" class="t" text-anchor="end">100</text><line x1="44" x2="544" y1="74.0" y2="74.0" stroke="#e3e8e6" stroke-width="1"/><text x="36" y="78.0" class="t" text-anchor="end">200</text><line x1="44" x2="544" y1="28.0" y2="28.0" stroke="#e3e8e6" stroke-width="1"/><text x="36" y="32.0" class="t" text-anchor="end">300</text><text x="44" y="184" class="t" text-anchor="middle">0</text><text x="144" y="184" class="t" text-anchor="middle">2</text><text x="244" y="184" class="t" text-anchor="middle">4</text><text x="344" y="184" class="t" text-anchor="middle">6</text><text x="444" y="184" class="t" text-anchor="middle">8</text><text x="544" y="184" class="t" text-anchor="middle">10</text><text x="294" y="203" class="t" text-anchor="middle">Amount A</text><polyline points="44,166.0 94,164.6 144,163.2 194,161.9 244,160.5 294,159.1 344,157.7 394,156.3 444,155.0 494,153.6 544,152.2" fill="none" stroke="#5b6663" stroke-width="2" stroke-dasharray="6 4"/><polyline points="44,165.5 94,164.2 144,162.8 194,161.4 244,158.6 294,153.1 344,144.8 394,132.4 444,111.7 494,77.2 544,22.0" fill="none" stroke="#14594a" stroke-width="2.2"/><circle cx="344" cy="157.7" r="4.5" fill="#5b6663" stroke="#fff" stroke-width="2"/><circle cx="544" cy="152.2" r="4.5" fill="#5b6663" stroke="#fff" stroke-width="2"/><circle cx="344" cy="144.8" r="4.5" fill="#14594a" stroke="#fff" stroke-width="2"/><circle cx="544" cy="22.0" r="4.5" fill="#14594a" stroke="#fff" stroke-width="2"/><text x="338" y="135" class="l" text-anchor="end">46</text><text x="344" y="175" class="l" text-anchor="middle"></text><text x="556" y="23" class="l">Naive: 313 calls</text><text x="556" y="156" class="l">Optimized: 30 steps</text></svg>
+<figcaption>Operations needed for <code>coins = [1, 3, 4]</code> as the amount grows from 0 to 10.</figcaption></figure>
+<h2>Results Comparison</h2>
+<table>
+<thead><tr><th>Algorithm</th><th>Time</th><th>Space</th><th class="num">Amount 6</th><th class="num">Amount 10</th></tr></thead>
+<tbody><tr><td>Naive recursion</td><td><math><mrow><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mi>k</mi><mrow><mrow><mo stretchy="false">⌈</mo><mi>A</mi><mo>/</mo><msub><mi>c</mi><mtext>min</mtext></msub><mo stretchy="false">⌉</mo></mrow></mrow></msup><mo stretchy="false">)</mo></mrow></mrow></math></td><td><math><mrow><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>A</mi><mo>/</mo><msub><mi>c</mi><mtext>min</mtext></msub><mo stretchy="false">)</mo></mrow></mrow></math></td><td class="num">46</td><td class="num">313</td></tr>
+<tr><td>Dynamic programming</td><td><math><mrow><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>A</mi><mo>·</mo><mi>k</mi><mo stretchy="false">)</mo></mrow></mrow></math></td><td><math><mrow><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mi>A</mi><mo stretchy="false">)</mo></mrow></mrow></math></td><td class="num">18</td><td class="num">30</td></tr></tbody></table>
+<p>The empirical data supports this: as the amount increases from 6 to 10, naive recursive calls jump from 46 to 313, while optimized operations rise only from 18 to 30.</p>
+<p>For a large input such as <code>coins = [1, 2]</code> and <code>amount = 1,000,000</code>, the bound for the naive approach is <math><mrow><mrow><mi>O</mi><mo stretchy="false">(</mo><msup><mn>2</mn><mrow><mn>1,000,000</mn></mrow></msup><mo stretchy="false">)</mo></mrow></mrow></math> operations, which is not realistic, while the optimized solution needs <math><mrow><mrow><mi mathvariant="normal">Θ</mi><mo stretchy="false">(</mo><mn>1,000,000</mn><mo>×</mo><mn>2</mn><mo stretchy="false">)</mo></mrow></mrow></math>, which is easily manageable.</p>
+<h2>Conclusion</h2>
+<p>Both algorithms correctly solve the Coin Change problem, but their performance differs greatly. The naive recursive method becomes exponentially slower as the amount grows, while the optimized dynamic-programming approach scales efficiently and remains practical even for very large inputs. This confirms that algorithmic design choices have a major impact on real-world performance.</p>
+</body>
+</html>

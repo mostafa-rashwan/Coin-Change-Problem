@@ -51,7 +51,7 @@ Each amount is solved once. `coin_change_with_coins` also remembers the last coi
 | Naive recursion | exponential in `A`, at most O(k^⌈A / c_min⌉) for k ≥ 2 | O(A / c_min), the recursion depth |
 | Dynamic programming | Θ(A · k) | Θ(A) |
 
-The naive bound is an upper limit, not the exact growth, because larger coins end their branches sooner. For coins 1, 3 and 4 the bound grows 3 times for each unit added to the amount, while the measured calls grow about 1.62 times. The report writes this bound as Θ(k^A); O(k^A) is the accurate form.
+The naive bound is an upper limit, not the exact growth, because larger coins end their branches sooner. For coins 1, 3 and 4 the bound grows 3 times for each unit added to the amount, while the measured calls grow about 1.62 times.
 
 Output of `compare.py`, without the time columns, which depend on the machine:
 
@@ -78,4 +78,4 @@ The tests compare all three functions with a separate brute-force search, for ev
 
 ## Report
 
-[Coin_Change_Algorithms_Report.pdf](Coin_Change_Algorithms_Report.pdf) has the problem definition, pseudocode, a recursion tree, the complexity analysis and the first measurements.
+[Coin_Change_Algorithms_Report.pdf](Coin_Change_Algorithms_Report.pdf) has the problem definition, pseudocode, a recursion tree, the complexity analysis and the measurements. Its source is [report.html](report.html); to rebuild the PDF, open that file in Chrome and print it to PDF with background graphics on.
