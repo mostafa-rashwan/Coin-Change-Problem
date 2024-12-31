@@ -78,4 +78,4 @@ The tests compare all three functions with a separate brute-force search, for ev
 
 ## Report
 
-[Coin_Change_Algorithms_Report.pdf](Coin_Change_Algorithms_Report.pdf) has the problem definition, pseudocode, a recursion tree, the complexity analysis and the measurements. Its source is [report.html](report.html); to rebuild the PDF, open that file in Chrome and print it to PDF with background graphics on.
+[Coin_Change_Algorithms_Report.pdf](Coin_Change_Algorithms_Report.pdf) has the problem definition, pseudocode, a recursion tree, the complexity analysis and the measurements.
